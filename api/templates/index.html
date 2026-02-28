@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion Price Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f8f8f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            color: #FF4081;
+            margin-bottom: 20px;
+        }
+        form {
+            display: grid;
+            gap: 15px;
+        }
+        label {
+            font-weight: bold;
+            color: #333;
+        }
+        input, select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            width: 100%;
+            font-size: 16px;
+        }
+        button {
+            background-color: #FF4081;
+            color: #fff;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #e73370;
+        }
+        .result {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>توقع سعر الموضة</h1>
+        <form id="predictForm">
+            <label for="designer_names">اسم المصمم</label>
+            <input type="text" id="designer_names" name="designer_names" required>
+
+            <label for="condition">الحالة</label>
+            <select id="condition" name="condition" required>
+                <option value="">اختر الحالة</option>
+                <option value="new">جديد</option>
+                <option value="used">مستعمل</option>
+            </select>
+
+            <label for="price">السعر الحالي</label>
+            <input type="number" id="price" name="price" required>
+
+            <label for="category">الفئة</label>
+            <input type="text" id="category" name="category">
+
+            <label for="color">اللون</label>
+            <input type="text" id="color" name="color">
+
+            <button type="submit">توقع السعر</button>
+        </form>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('predictForm');
+        const resultDiv = document.getElementById('result');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                designer_names: document.getElementById('designer_names').value,
+                condition: document.getElementById('condition').value,
+                price: parseFloat(document.getElementById('price').value),
+                category: document.getElementById('category').value,
+                color: document.getElementById('color').value
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                resultDiv.textContent = `السعر المتوقع: $${data.predicted_price[0].toFixed(2)}`;
+            } catch (error) {
+                resultDiv.textContent = 'حدث خطأ، حاول مرة أخرى.';
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+</html>
